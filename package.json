@@ -1,0 +1,19 @@
+{
+  "name": "chroma-color-studio",
+  "version": "1.0.0",
+  "description": "A book-inspired offline color design studio",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/build-sw.mjs",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^7.3.8"
+  },
+  "private": true
+}
