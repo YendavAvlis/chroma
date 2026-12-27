@@ -1,3 +1,6 @@
+import Workspace, { areas, Study, Practice } from "./Workspace";
+import { validateProjects } from "./tools";
+import { FolderKanban, Compass, Proportions, FileOutput } from "lucide-react";
 import Lab, { names } from "./Lab";
 import { ratio } from "./color";
 import {
@@ -143,6 +146,10 @@ const nav = [
   ["play", names.play, PanelsTopLeft],
   ["analysis", names.analysis, ChartColumn],
   ["audit", names.audit, Accessibility],
+  ["balance", areas.balance, Proportions],
+  ["discover", areas.discover, Compass],
+  ["delivery", areas.delivery, FileOutput],
+  ["projects", areas.projects, FolderKanban],
   ["archive", "Wada archive", BookOpen],
   ["index", "Color index", SwatchBook],
   ["saved", "My collection", Bookmark],
@@ -233,6 +240,8 @@ function App() {
     [rawDraft],
   );
   const [versions, setVersions] = usePersistent("versions", []);
+  const [days, setDays] = usePersistent("practice", []);
+  const [projects, setProjects] = usePersistent("projects", []);
   const [saved, setSaved] = usePersistent("saved", []);
   const [favorites, setFavorites] = usePersistent("favorites", []);
   const [completed, setCompleted] = usePersistent("lessons", []);
@@ -260,8 +269,7 @@ function App() {
   const [modal, setModal] = useState(null);
   const [hexField, setHexField] = useState(draft.colors[0]);
   const [lessonOpen, setLessonOpen] = useState("harmony");
-  const imageRef = useRef(null),
-    fileRef = useRef(null);
+  const fileRef = useRef(null);
   const toastTimer = useRef(null);
   const notify = (t) => {
     setToast(t);
@@ -533,7 +541,9 @@ function App() {
       JSON.stringify(
         {
           app: "Chroma",
-          version: 1,
+          version: 2,
+          projects,
+          days,
           palettes: saved,
           draft,
           favorites,
@@ -552,7 +562,7 @@ function App() {
     e.target.value = "";
     if (!file) return;
     try {
-      if (file.size > 4e6) throw Error("File too large");
+      if (file.size > 16e6) throw Error("File too large");
       let value = JSON.parse(await file.text());
       if (value.app === "Chroma" && Array.isArray(value.palettes)) {
         const palettes = value.palettes.map(validatePalette);
@@ -560,6 +570,10 @@ function App() {
         const restored = validatePalette(value.draft);
         setModal({
           type: "import",
+          days: Array.isArray(value.days)
+            ? value.days.filter(Number.isInteger)
+            : [],
+          projects: validateProjects(value.projects),
           palettes,
           restored,
           favorites: Array.isArray(value.favorites)
@@ -594,38 +608,6 @@ function App() {
       }
     } catch (err) {
       notify("Import failed: " + err.message);
-    }
-  };
-  const importImage = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      let bitmap = await createImageBitmap(file);
-      let canvas = document.createElement("canvas");
-      let scale = Math.min(1, 160 / Math.max(bitmap.width, bitmap.height));
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      let ctx = canvas.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
-      let colors = extractPixels(
-        ctx.getImageData(0, 0, canvas.width, canvas.height).data,
-        5,
-      );
-      if (colors.length < 2) {
-        notify("Only one distinct color found. Try a richer image.");
-        return;
-      }
-      replaceColors(
-        colors,
-        "Local image extraction",
-        file.name.replace(/\.[^.]+$/, ""),
-      );
-      go("studio");
-      notify(colors.length + " colors extracted locally");
-    } catch {
-      notify("Could not read this image. Try PNG, JPG or WEBP.");
     }
   };
   const selectedHex = draft.colors[Math.min(selected, draft.colors.length - 1)];
@@ -711,6 +693,7 @@ function App() {
     patch({ weights: old });
   };
   const title = {
+    ...areas,
     ...names,
     studio: "Palette studio",
     archive: "Wada archive",
@@ -798,13 +781,6 @@ function App() {
   return (
     <div className="app">
       <input
-        accept="image/*"
-        ref={imageRef}
-        type="file"
-        hidden
-        onChange={importImage}
-      />
-      <input
         accept=".json,application/json"
         ref={fileRef}
         type="file"
@@ -852,12 +828,9 @@ function App() {
           <div className="sidebar-divider" />
           <span className="nav-eyebrow">TOOLS</span>
           <nav>
-            <button
-              className="nav-link"
-              onClick={() => imageRef.current.click()}
-            >
+            <button className="nav-link" onClick={() => go("images")}>
               <ImagePlus size={19} />
-              <span>Extract from image</span>
+              <span>Image studio</span>
             </button>
             <button
               className="nav-link"
@@ -902,7 +875,7 @@ function App() {
             >
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <small>v1.5</small>
+            <small>v2.0</small>
           </div>
         </div>
       </aside>
@@ -966,6 +939,29 @@ function App() {
               before closing.
             </p>
           )}
+          <Workspace
+            {...{
+              tab,
+              p: draft,
+              projects,
+              setProjects,
+              patch,
+              go,
+              notify,
+              download,
+              copy,
+              saved,
+              replaceColors,
+              loadBook,
+              favorite,
+              favorites,
+              setLocked,
+              setSelected,
+              updateWeight,
+              backup,
+              exportFile,
+            }}
+          />
           <Lab
             {...{
               tab,
@@ -1012,9 +1008,27 @@ function App() {
                     </button>
                     {exportOpen && (
                       <div className="dropdown">
-                        {["HEX", "CSS", "JSON", "SVG", "PNG"].map((k) => (
-                          <button key={k} onClick={() => exportFile(k)}>
-                            {k === "HEX" ? "Copy HEX values" : "Download " + k}
+                        {[
+                          "HEX",
+                          "CSS",
+                          "JSON",
+                          "SVG",
+                          "PNG",
+                          "More formats",
+                        ].map((k) => (
+                          <button
+                            key={k}
+                            onClick={() =>
+                              k === "More formats"
+                                ? go("delivery")
+                                : exportFile(k)
+                            }
+                          >
+                            {k === "More formats"
+                              ? k
+                              : k === "HEX"
+                                ? "Copy HEX values"
+                                : "Download " + k}
                             <ArrowUpRight size={14} />
                           </button>
                         ))}
@@ -1024,7 +1038,7 @@ function App() {
                 </div>
               </div>
               <div className="quick">
-                {Object.entries(names).map(([k, v]) => (
+                {Object.entries({ ...names, ...areas }).map(([k, v]) => (
                   <button key={k} onClick={() => go(k)}>
                     {v} ↗
                   </button>
@@ -1412,7 +1426,7 @@ function App() {
                   >
                     <div>
                       <span>Text / background</span>
-                      <strong>{roleRatio.toFixed(2)}:1</strong>
+                      <strong>{ratio(roleRatio)}:1</strong>
                     </div>
                     <span>
                       {roleRatio >= 4.5 ? (
@@ -1924,6 +1938,7 @@ function App() {
                   </p>
                 </div>
               </div>
+              <Practice {...{ p: draft, days, setDays, go }} />
               <div className="learning-summary panel">
                 <div>
                   <strong>
@@ -2173,7 +2188,8 @@ function App() {
               <>
                 <h2>Restore backup</h2>
                 <p>
-                  Merge {modal.palettes.length} palettes, favorites and learning
+                  Merge {modal.projects.length} projects,{" "}
+                  {modal.palettes.length} palettes, favorites and learning
                   progress into your existing collection. Imported matching IDs
                   will replace the corresponding saved versions.
                 </p>
@@ -2187,6 +2203,12 @@ function App() {
                   <button
                     className="button primary"
                     onClick={() => {
+                      setDays((old) => [...new Set([...old, ...modal.days])]);
+                      setProjects((old) => [
+                        ...new Map(
+                          [...old, ...modal.projects].map((x) => [x.id, x]),
+                        ).values(),
+                      ]);
                       setSaved((s) => {
                         const map = new Map(s.map((p) => [p.id, p]));
                         modal.palettes.forEach((p) => map.set(p.id, p));
@@ -2335,21 +2357,14 @@ function PosterPreview({ colors, weights }) {
         <span>FORM & COLOR</span>
         <span>STUDIO EDITION</span>
       </div>
-      <div className="poster-shapes">
-        {others.map((c, i) => (
-          <div
-            key={i}
-            style={{
-              background: c,
-              transform: "rotate(" + (-18 + i * 28) + "deg)",
-              borderRadius: i % 2 ? "50%" : "0",
-              left: 8 + i * 16 + "%",
-              top: (i % 2 ? 23 : 4) + "%",
-              width: 55 - i * 3 + "%",
-              height: 76 - i * 6 + "%",
-            }}
-          />
-        ))}
+      <div
+        style={{
+          position: "absolute",
+          inset: "15% 4% auto auto",
+          width: "55%",
+        }}
+      >
+        <Study p={{ colors, weights }} style="Bands" />
       </div>
       <div className="poster-text">
         Color

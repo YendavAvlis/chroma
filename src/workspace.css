@@ -1,0 +1,146 @@
+.work .ribbon {
+  display: flex;
+  height: 88px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.work .ribbon span {
+  transition: flex 0.2s;
+}
+.study {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.work .share {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 78px 1fr 39px;
+  gap: 10px;
+  margin: 12px 0;
+  font-size: 12px;
+}
+.work .share b {
+  border-radius: 6px;
+  padding: 10px;
+  text-align: center;
+}
+.work .share input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--green);
+}
+.work .thumb {
+  border-radius: 10px;
+  padding: 3px;
+  border: 2px solid transparent;
+}
+.work .thumb[aria-pressed="true"] {
+  border-color: var(--green);
+}
+.thumb img {
+  display: block;
+  width: 70px;
+  height: 58px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.work canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 410px;
+  cursor: crosshair;
+  margin: auto;
+}
+.work .conversion {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  font-size: 13px;
+  color: var(--text);
+}
+.work .conversion:hover {
+  color: var(--green-text);
+  background: var(--surface-2);
+}
+.work textarea,
+.work input:not([type]),
+.work select {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px;
+  font: inherit;
+}
+.work textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  margin: 10px 0;
+}
+.work .rail {
+  align-items: center;
+}
+.work .rail > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.work .button {
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+  overflow-wrap: anywhere;
+}
+.work .button input[hidden] {
+  display: none;
+}
+.work .panel h3 {
+  text-transform: none;
+}
+.work .panel .rail {
+  margin-top: 14px;
+}
+.work .rail h4 {
+  margin: 0 0 6px;
+}
+.work .rail h4 ~ button {
+  margin-right: 6px;
+}
+.work .rail input[type="checkbox"] {
+  accent-color: var(--green);
+}
+.lab .spread .study,
+.lab .print .study {
+  margin: 12px 0;
+  min-width: 0;
+  flex: 1;
+}
+.study-chart {
+  display: flex;
+  height: 15px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 14px 0;
+}
+@media (max-width: 570px) {
+  .work form input {
+    width: 100%;
+  }
+  .work .rail {
+    gap: 7px;
+  }
+  .work .button {
+    font-size: 12px;
+  }
+  .work .share {
+    gap: 5px;
+  }
+}

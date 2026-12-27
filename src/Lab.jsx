@@ -1,3 +1,4 @@
+import { Study } from "./Workspace";
 import React, { useState } from "react";
 import {
   matches,
@@ -129,15 +130,13 @@ function Analysis({ p, copy }) {
     };
   });
   const pairs = rows.flatMap((x) =>
-    rows
-      .slice(x.i + 1)
-      .map((y) => ({
-        x,
-        y,
-        d: distance(x.c, y.c),
-        r: contrast(x.c, y.c),
-        angle: 180 - Math.abs(Math.abs(x.h - y.h) - 180),
-      })),
+    rows.slice(x.i + 1).map((y) => ({
+      x,
+      y,
+      d: distance(x.c, y.c),
+      r: contrast(x.c, y.c),
+      angle: 180 - Math.abs(Math.abs(x.h - y.h) - 180),
+    })),
   );
   const close = [...pairs].sort((a, b) => a.d - b.d)[0],
     best = [...pairs].sort((a, b) => b.r - a.r)[0];
@@ -253,7 +252,7 @@ const layouts = [
   "Poster",
   "Stationery",
 ];
-function Scene({ layout, t, logo, ink, state, setState }) {
+function Scene({ p, layout, t, logo, ink, state, setState }) {
   const i = layouts.indexOf(layout);
   const mark = logo ? (
     <span
@@ -263,15 +262,7 @@ function Scene({ layout, t, logo, ink, state, setState }) {
   ) : (
     <b style={{ color: t[ink], fontSize: "1.7em" }}>✳ Forma</b>
   );
-  const art = (
-    <svg viewBox="0 0 300 250" className="art">
-      <rect width="300" height="250" fill={t.secondary} />
-      <circle cx="183" cy="95" r="79" fill={t.surface} />
-      <path d="M0 250V145A92 92 0 0 1 184 145V250Z" fill={t.primary} />
-      <path d="M106 250V184A70 70 0 0 1 246 184V250Z" fill={t.text} />
-      <circle cx="177" cy="188" r="36" fill={t.background} />
-    </svg>
-  );
+  const art = <Study p={p} style={i === 8 || i === 11 ? "Bands" : "Orbit"} />;
   const action = (
     <button
       disabled={state === "disabled"}
@@ -342,6 +333,11 @@ function Scene({ layout, t, logo, ink, state, setState }) {
               <small style={{ color: t.muted }}>MONTHLY REVENUE</small>
               <h2>R 48,260</h2>
               <b style={{ color: t.success }}>↗ 12.6% this month</b>
+              <div className="study-chart">
+                {p.colors.map((c, i) => (
+                  <span key={i} style={{ background: c, flex: p.weights[i] }} />
+                ))}
+              </div>
               <div className="bars">
                 {[30, 45, 33, 60, 51, 68, 80, 65, 90, 100].map((h, j) => (
                   <span
@@ -753,7 +749,7 @@ export default function Lab({
                 )}
               </div>
               <div style={filter}>
-                <Scene {...{ layout, t, logo, ink, state, setState }} />
+                <Scene {...{ p, layout, t, logo, ink, state, setState }} />
               </div>
               <p>
                 SVGs use transparency as a single-ink stencil for this session.
