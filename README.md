@@ -1,4 +1,4 @@
-# Chroma — Color Studio v1.5
+# Chroma — Color Studio v2.0
 
 Chroma is an original, offline-first React progressive web app for graphic designers and UI/UX designers. It is inspired by the composition principles of Sanzo Wada's *A Dictionary of Color Combinations* (Seigensha, 2010).
 
@@ -15,7 +15,7 @@ Chroma is an original, offline-first React progressive web app for graphic desig
 
 ## Deploy on GitHub Pages (recommended: GitHub Actions)
 
-1. Extract the **Chroma-v1.5-React-Source.zip** archive.
+1. Extract the **Chroma-v2.0-React-Source.zip** archive.
 2. Create a repository (for example `chroma`), use the `main` branch, and commit the extracted **contents** into its root. Include the hidden `.github/workflows/deploy.yml` file. Do not commit `node_modules` or `dist`.
 3. In the repository choose **Settings → Pages → Build and deployment → Source → GitHub Actions**.
 4. Push to main; the supplied workflow installs dependencies, runs tests, builds and deploys. If the first run predates the Pages setting, open Actions and manually run/re-run **Deploy Chroma to GitHub Pages**.
@@ -25,7 +25,7 @@ The app uses relative paths and does not need a repository-specific base URL. Th
 
 ### Alternative: upload the prebuilt GitHub Pages ZIP
 
-Extract **Chroma-v1.5-GitHub-Pages.zip** and commit its **contents** directly to the root of a new or intended static repository. The root must contain `index.html`, `assets/`, `sw.js`, `manifest.webmanifest`, and `.nojekyll`. Go to Settings → Pages → Source → Deploy from a branch → main and / (root), then Save. Do not use the source and prebuilt ZIP approaches in the same root.
+Extract **Chroma-v2.0-GitHub-Pages.zip** and commit its **contents** directly to the root of a new or intended static repository. The root must contain `index.html`, `assets/`, `sw.js`, `manifest.webmanifest`, and `.nojekyll`. Go to Settings → Pages → Source → Deploy from a branch → main and / (root), then Save. Do not use the source and prebuilt ZIP approaches in the same root.
 
 ## Run or build locally
 
@@ -56,7 +56,7 @@ The archive and indexed colors in `src/wada.json` are digital RGB samples derive
 No complete book pages, scans or extended passages are included. The six lessons are original summaries and exercises. The app is an independently created tool and not endorsed by the book publisher.
 
 
-## Studio tools in v1.5
+## Studio tools in v2.0
 
 - Find combinations ranks sampled entries by OKLab distance. Interface rewards higher contrast, Identity rewards more distant accents and Editorial favors longer palettes. Adaptations keep the anchor and locks. Save copy retains a separate palette. My collection retains up to 30 previous saves locally, outside the backup.
 - Design system generates seven scales with 11 steps using target OKLab lightness and sRGB interpolation. The closest step retains the seed. Download CSS or JSON for both themes here. Studio export still exports the palette itself.
@@ -68,3 +68,14 @@ No complete book pages, scans or extended passages are included. The six lessons
 ## Verification
 
 Run npm test and npm run build. Desktop and mobile-width Chromium checks target a subdirectory, including token export, SVG input, mockup switching and offline reload. Physical installation and public deployment require separate verification.
+
+## Release 2.0
+
+Use the source package with this repository's main branch and existing GitHub Actions workflow. The prebuilt archive is for separate static hosting.
+
+- Proportions includes adjustable shares and a reference comparison. Bands and rows show the actual percentages. Playground artwork and dashboard strips use the same weights.
+- Explore by brief ranks archive samples using studio mood, industry and style profiles. These are interpretive suggestions.
+- Image studio keeps up to eight downsampled images in browser memory. Crop the selected reference, pin pixels, sample the board, or send a palette to matching and accessibility tools. Images are not retained after reload.
+- Export studio offers RGB ASE and ACO, GPL, Tailwind v4 CSS, SCSS, DTCG color JSON, palette PDF and conversion values. Device CMYK is unprofiled. PDF uses Helvetica and is best suited to Western European text. Check third-party imports in your target application.
+- Projects stores independent snapshots grouped by client with revision comparison, notes, pins and PDF guidelines. Learn includes a rotating daily study.
+- The existing chroma.v1 keys are preserved. Backup v2 includes projects and practice dates. Import merges by ID and incoming records with matching IDs replace existing ones. Previous saves, session settings, reference images and logos are excluded. Export before changing device or clearing site data.
